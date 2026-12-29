@@ -601,11 +601,24 @@ async function loadFiles() {
   updateSelection();
 }
 async function info() {
-  const d = await json("/api/info"),
-    url = d.networkUrls[0];
-  q("#networkUrls").textContent =
-    d.networkUrls.join(" / ") || "LAN用IPアドレスなし";
+  const d = await json("/api/info");
+  const select = q("#addressSelect");
+  const previous = select.value;
+  select.replaceChildren();
+  for (const url of d.networkUrls) {
+    const option = document.createElement("option");
+    option.value = option.textContent = url;
+    select.append(option);
+  }
+  select.disabled = !d.networkUrls.length;
+  if (d.networkUrls.includes(previous)) select.value = previous;
+  if (!d.networkUrls.length) select.add(new Option("LAN用IPアドレスなし", ""));
   q("#sharedFolder").textContent = d.sharedFolder;
+  select.onchange = () => showAddress(select.value);
+  showAddress(select.value);
+}
+function showAddress(url) {
+  q("#networkUrls").textContent = url || "LAN用IPアドレスなし";
   if (url) {
     const qr = qrcode(0, "M");
     qr.addData(url);
@@ -618,6 +631,7 @@ async function info() {
     q("#qrUrl").textContent = url;
   } else {
     q("#qrCode").textContent = "LAN用IPアドレスを取得できませんでした。";
+    q("#qrUrl").textContent = "";
   }
 }
 async function loadPeers() {

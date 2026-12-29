@@ -165,9 +165,8 @@ function addresses() {
     /^10\./.test(a) ||
     /^192\.168\./.test(a) ||
     /^172\.(1[6-9]|2\d|3[01])\./.test(a);
-  return [...new Set(all)].sort(
-    (a, b) => Number(privateLan(b)) - Number(privateLan(a)),
-  );
+  const priority = (a) => /^192\.168\./.test(a) ? 2 : privateLan(a) ? 1 : 0;
+  return [...new Set(all)].sort((a, b) => priority(b) - priority(a));
 }
 function createPeerDiscovery(servicePort) {
   const multicastAddress = "239.255.42.99";
